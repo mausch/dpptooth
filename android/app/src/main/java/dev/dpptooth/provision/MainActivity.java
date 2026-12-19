@@ -7,7 +7,6 @@ import android.bluetooth.BluetoothDevice;
 import android.bluetooth.BluetoothGatt;
 import android.bluetooth.BluetoothGattCallback;
 import android.bluetooth.BluetoothGattCharacteristic;
-import android.bluetooth.BluetoothGattService;
 import android.bluetooth.BluetoothManager;
 import android.bluetooth.BluetoothProfile;
 import android.bluetooth.le.BluetoothLeScanner;
@@ -61,9 +60,9 @@ public class MainActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        LinearLayout root = new LinearLayout(this);
+        var root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
-        int padding = dp(16);
+        var padding = dp(16);
         root.setPadding(padding, padding, padding, padding);
 
         statusView = new TextView(this);
@@ -80,7 +79,7 @@ public class MainActivity extends Activity {
         listAdapter = new ArrayAdapter<>(this, android.R.layout.simple_list_item_1);
         deviceList.setAdapter(listAdapter);
         deviceList.setOnItemClickListener((parent, view, position, id) -> {
-            ScanResult result = deviceAt(position);
+            var result = deviceAt(position);
             if (result != null) {
                 connectToDevice(result.getDevice());
             }
@@ -92,15 +91,15 @@ public class MainActivity extends Activity {
         setContentView(root);
         setStatus("Tap Scan to find a nearby DPPTooth setup device.");
 
-        WifiManager wifiManager = getSystemService(WifiManager.class);
+        var wifiManager = getSystemService(WifiManager.class);
         if (wifiManager == null || !wifiManager.isEasyConnectSupported()) {
             setStatus("This phone does not support Wi-Fi Easy Connect (DPP).");
             scanButton.setEnabled(false);
             return;
         }
 
-        BluetoothManager bluetoothManager = getSystemService(BluetoothManager.class);
-        BluetoothAdapter adapter = bluetoothManager == null ? null : bluetoothManager.getAdapter();
+        var bluetoothManager = getSystemService(BluetoothManager.class);
+        var adapter = bluetoothManager == null ? null : bluetoothManager.getAdapter();
         scanner = adapter == null ? null : adapter.getBluetoothLeScanner();
         if (adapter == null || scanner == null) {
             setStatus("Bluetooth LE is not available on this phone.");
@@ -128,7 +127,7 @@ public class MainActivity extends Activity {
     }
 
     private boolean hasPermissions() {
-        for (String permission : requiredPermissions()) {
+        for (var permission : requiredPermissions()) {
             if (checkSelfPermission(permission) != PackageManager.PERMISSION_GRANTED) {
                 return false;
             }
@@ -142,8 +141,8 @@ public class MainActivity extends Activity {
             return;
         }
 
-        BluetoothManager bluetoothManager = getSystemService(BluetoothManager.class);
-        BluetoothAdapter adapter = bluetoothManager == null ? null : bluetoothManager.getAdapter();
+        var bluetoothManager = getSystemService(BluetoothManager.class);
+        var adapter = bluetoothManager == null ? null : bluetoothManager.getAdapter();
         if (adapter == null || scanner == null) {
             setStatus("Bluetooth is not available.");
             return;
@@ -186,11 +185,11 @@ public class MainActivity extends Activity {
         foundDevices = Collections.emptyList();
         refreshDeviceList();
 
-        List<ScanFilter> filters = Collections.singletonList(
+        var filters = Collections.singletonList(
                 new ScanFilter.Builder()
                         .setServiceUuid(new ParcelUuid(SERVICE_UUID))
                         .build());
-        ScanSettings settings = new ScanSettings.Builder()
+        var settings = new ScanSettings.Builder()
                 .setScanMode(ScanSettings.SCAN_MODE_LOW_LATENCY)
                 .build();
 
@@ -231,7 +230,7 @@ public class MainActivity extends Activity {
     }
 
     private void addScanResult(ScanResult result) {
-        BluetoothDevice device = result.getDevice();
+        var device = result.getDevice();
         if (device == null || device.getAddress() == null) {
             return;
         }
@@ -241,9 +240,9 @@ public class MainActivity extends Activity {
     }
 
     private static List<ScanResult> withDevice(List<ScanResult> devices, ScanResult result) {
-        String address = result.getDevice().getAddress();
-        List<ScanResult> updated = new ArrayList<>(devices);
-        for (int i = 0; i < updated.size(); i++) {
+        var address = result.getDevice().getAddress();
+        var updated = new ArrayList<>(devices);
+        for (var i = 0; i < updated.size(); i++) {
             if (address.equals(updated.get(i).getDevice().getAddress())) {
                 updated.set(i, result);
                 return Collections.unmodifiableList(updated);
@@ -262,16 +261,16 @@ public class MainActivity extends Activity {
 
     private void refreshDeviceList() {
         listAdapter.clear();
-        for (ScanResult result : foundDevices) {
+        for (var result : foundDevices) {
             listAdapter.add(deviceName(result) + "\n" + result.getDevice().getAddress());
         }
         listAdapter.notifyDataSetChanged();
     }
 
     private String deviceName(ScanResult result) {
-        String name = result.getScanRecord() == null ? null : result.getScanRecord().getDeviceName();
+        var name = result.getScanRecord() == null ? null : result.getScanRecord().getDeviceName();
         if (name == null) {
-            BluetoothDevice device = result.getDevice();
+            var device = result.getDevice();
             name = device == null ? null : device.getName();
         }
         return name == null ? "DPPTooth device" : name;
@@ -301,8 +300,8 @@ public class MainActivity extends Activity {
                         closeGatt();
                         return;
                     }
-                    BluetoothGattService service = gatt.getService(SERVICE_UUID);
-                    BluetoothGattCharacteristic characteristic =
+                    var service = gatt.getService(SERVICE_UUID);
+                    var characteristic =
                             service == null ? null : service.getCharacteristic(URI_CHAR_UUID);
                     if (characteristic == null) {
                         runOnUiThread(() -> setStatus("This device has no DPP setup characteristic."));
@@ -345,7 +344,7 @@ public class MainActivity extends Activity {
     }
 
     private void handleUri(byte[] value) {
-        String uriString = value == null
+        var uriString = value == null
                 ? "" : new String(value, StandardCharsets.UTF_8).trim();
         runOnUiThread(() -> {
             if (!uriString.startsWith("DPP:")) {
@@ -354,7 +353,7 @@ public class MainActivity extends Activity {
                 return;
             }
 
-            Intent easyConnect = new Intent(
+            var easyConnect = new Intent(
                     Settings.ACTION_PROCESS_WIFI_EASY_CONNECT_URI,
                     Uri.parse(uriString));
             if (easyConnect.resolveActivity(getPackageManager()) == null) {
