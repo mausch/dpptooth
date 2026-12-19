@@ -33,7 +33,6 @@ import android.widget.ListView;
 import android.widget.TextView;
 
 import java.nio.charset.StandardCharsets;
-import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -54,7 +53,6 @@ public class MainActivity extends Activity {
     private ListView deviceList;
     private ArrayAdapter<String> listAdapter;
     private final Map<String, ScanResult> foundDevices = new LinkedHashMap<>();
-    private final List<ScanResult> orderedDevices = new ArrayList<>();
     private BluetoothLeScanner scanner;
     private ScanCallback scanCallback;
     private BluetoothGatt gatt;
@@ -83,11 +81,10 @@ public class MainActivity extends Activity {
         listAdapter = new ArrayAdapter<>(this, android.R.layout.simple_list_item_1);
         deviceList.setAdapter(listAdapter);
         deviceList.setOnItemClickListener((parent, view, position, id) -> {
-            if (position < 0 || position >= orderedDevices.size()) {
-                return;
+            ScanResult result = deviceAt(position);
+            if (result != null) {
+                connectToDevice(result.getDevice());
             }
-            ScanResult result = orderedDevices.get(position);
-            connectToDevice(result.getDevice());
         });
         root.addView(deviceList, new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
@@ -188,9 +185,7 @@ public class MainActivity extends Activity {
             return;
         }
         foundDevices.clear();
-        orderedDevices.clear();
-        listAdapter.clear();
-        listAdapter.notifyDataSetChanged();
+        refreshDeviceList();
 
         List<ScanFilter> filters = Collections.singletonList(
                 new ScanFilter.Builder()
@@ -241,34 +236,40 @@ public class MainActivity extends Activity {
         if (device == null || device.getAddress() == null) {
             return;
         }
-        String address = device.getAddress();
-        if (!foundDevices.containsKey(address)) {
-            orderedDevices.add(result);
-        }
-        foundDevices.put(address, result);
+        foundDevices.put(device.getAddress(), result);
+        refreshDeviceList();
+        setStatus("Found " + foundDevices.size() + " device(s). Tap your DPPTooth device.");
+    }
 
-        String name = result.getScanRecord() == null ? null : result.getScanRecord().getDeviceName();
-        if (name == null) {
-            name = device.getName();
+    private ScanResult deviceAt(int position) {
+        if (position < 0) {
+            return null;
         }
-        if (name == null) {
-            name = "DPPTooth device";
+        int index = 0;
+        for (ScanResult result : foundDevices.values()) {
+            if (index == position) {
+                return result;
+            }
+            index++;
         }
+        return null;
+    }
 
+    private void refreshDeviceList() {
         listAdapter.clear();
-        for (ScanResult item : orderedDevices) {
-            String itemName = item.getScanRecord() == null
-                    ? null : item.getScanRecord().getDeviceName();
-            if (itemName == null) {
-                itemName = item.getDevice().getName();
-            }
-            if (itemName == null) {
-                itemName = "DPPTooth device";
-            }
-            listAdapter.add(itemName + "\n" + item.getDevice().getAddress());
+        for (ScanResult result : foundDevices.values()) {
+            listAdapter.add(deviceName(result) + "\n" + result.getDevice().getAddress());
         }
         listAdapter.notifyDataSetChanged();
-        setStatus("Found " + orderedDevices.size() + " device(s). Tap your DPPTooth device.");
+    }
+
+    private String deviceName(ScanResult result) {
+        String name = result.getScanRecord() == null ? null : result.getScanRecord().getDeviceName();
+        if (name == null) {
+            BluetoothDevice device = result.getDevice();
+            name = device == null ? null : device.getName();
+        }
+        return name == null ? "DPPTooth device" : name;
     }
 
     private void connectToDevice(BluetoothDevice device) {
