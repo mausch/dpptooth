@@ -40,13 +40,18 @@ from the phone and it asks for a password for a new network. The other projects
 use the credential-push model: the phone or CLI supplies an SSID and password.
 
 Wi-Fi Easy Connect itself is a standard and Android has supported it since
-Android 10. Other DPP work exists, including
-[Microsoft Wi-Fi ZTP](https://github.com/microsoft/wifi-ztp) (archived; DPP
-bootstrap information comes from Azure DPS or a config file, not a BLE setup
-flow), the archived `rpi-wifi-easy-connect` Python package (renders a DPP URI as
-a QR code), [Comcast EasyConnect](https://github.com/Comcast/EasyConnect) (QR
-scanning with a second Pi acting as configurator), and ESP32 DPP enrollee
-examples. DPPTooth's focus is the combination of:
+Android 10. Other DPP work exists, including:
+
+- [Microsoft Wi-Fi ZTP](https://github.com/microsoft/wifi-ztp) — archived; DPP
+  bootstrap information comes from Azure DPS or a config file, not a BLE setup
+  flow
+- `rpi-wifi-easy-connect` Python package — archived; renders a DPP URI as a QR
+  code
+- [Comcast EasyConnect](https://github.com/Comcast/EasyConnect) — QR scanning
+  with a second Pi acting as configurator
+- ESP32 DPP enrollee examples
+
+DPPTooth's focus is the combination of:
 
 - a generic headless Linux DPP enrollee;
 - delivery of the bootstrap URI over BLE GATT so no display or camera is needed
