@@ -72,7 +72,8 @@ examples. DPPTooth's focus is the combination of:
 - Linux with a Wi-Fi interface supported by `wpa_supplicant` with DPP support
 - Bluetooth LE adapter with peripheral (GATT server/advertising) support
 - BlueZ (`btmgmt`), `rfkill`, `wpa_cli`
-- Python 3 with [`bless`](https://pypi.org/project/bless/)
+- Python 3.10+ with [`bless`](https://pypi.org/project/bless/), run via
+  [`uv`](https://docs.astral.sh/uv/) or Nix
 - Android 10+ phone with Wi-Fi Easy Connect support and Bluetooth LE
 
 The default DPP listen channel is 2412 MHz (`DPP_CHANNEL`), with bootstrap
@@ -130,12 +131,24 @@ provisioning package as `packages.<system>.dpptooth-provision`.
 
 ### Linux service without NixOS
 
-Install `bless` for Python 3, ensure `wpa_supplicant` and Bluetooth are running,
-and run `provision/dpptooth-provision.py` as root (it needs access to the
-`wpa_supplicant` control interface and BlueZ). The script reads configuration
-from environment variables; the defaults are `WIFI_INTERFACE=wlan0`,
-`WPA_CTRL_DIR=/run/wpa_supplicant/control`, `BLE_ADAPTER_INDEX=0`,
-`BLE_NAME=dpptooth-setup`, `BOOT_GRACE_SECONDS=15`,
+Ensure `wpa_supplicant` and Bluetooth are running, then run the script as root
+(or under systemd). With Nix flakes enabled, run it directly:
+
+```sh
+sudo env PATH="$PATH" ./provision/dpptooth-provision.py
+```
+
+If `uv` is installed, run it with `uv` instead:
+
+```sh
+sudo env PATH="$PATH" uv run --isolated provision/dpptooth-provision.py
+```
+
+Root access is needed for the `wpa_supplicant` control interface and BlueZ.
+
+The script reads configuration from environment variables; the defaults are
+`WIFI_INTERFACE=wlan0`, `WPA_CTRL_DIR=/run/wpa_supplicant/control`,
+`BLE_ADAPTER_INDEX=0`, `BLE_NAME=dpptooth-setup`, `BOOT_GRACE_SECONDS=15`,
 `PROVISION_TIMEOUT_SECONDS=600`, `DPP_CHANNEL=2412`, and
 `DPP_CHANNEL_LIST=81/1`.
 

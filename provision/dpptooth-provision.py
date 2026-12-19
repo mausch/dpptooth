@@ -1,4 +1,5 @@
-#!/usr/bin/env python3
+#!/usr/bin/env nix
+#! nix shell nixpkgs#uv --command uv run --script --isolated --locked --quiet
 """Provision Wi-Fi using Wi-Fi Easy Connect (DPP) over BLE.
 
 The Linux machine acts as a DPP enrollee.  wpa_supplicant generates an ephemeral

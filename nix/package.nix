@@ -8,10 +8,12 @@ pkgs.stdenvNoCC.mkDerivation {
   version = "0.1.0";
 
   dontUnpack = true;
+  nativeBuildInputs = [ pkgs.makeWrapper ];
 
   buildCommand = ''
-    install -Dm755 ${src}/dpptooth-provision.py $out/bin/dpptooth-provision
-    substituteInPlace $out/bin/dpptooth-provision \
-      --replace-quiet '#!/usr/bin/env python3' '#!${pythonEnv}/bin/python3'
+    install -Dm644 ${src}/dpptooth-provision.py \
+      $out/share/dpptooth-provision/dpptooth-provision.py
+    makeWrapper ${pythonEnv}/bin/python3 $out/bin/dpptooth-provision \
+      --add-flags $out/share/dpptooth-provision/dpptooth-provision.py
   '';
 }
