@@ -79,7 +79,7 @@
                   -I "$ANDROID_PLATFORM/android.jar" \
                   -o build/unaligned.apk
 
-                javac --release 11 \
+                javac --release 17 \
                   -classpath "$ANDROID_PLATFORM/android.jar" \
                   -d build/classes \
                   $(find app/src/main/java -name '*.java')
