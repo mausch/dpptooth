@@ -33,10 +33,9 @@ import android.widget.ListView;
 import android.widget.TextView;
 
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 import java.util.Collections;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.UUID;
 
 public class MainActivity extends Activity {
@@ -52,7 +51,7 @@ public class MainActivity extends Activity {
     private Button scanButton;
     private ListView deviceList;
     private ArrayAdapter<String> listAdapter;
-    private final Map<String, ScanResult> foundDevices = new LinkedHashMap<>();
+    private List<ScanResult> foundDevices = Collections.emptyList();
     private BluetoothLeScanner scanner;
     private ScanCallback scanCallback;
     private BluetoothGatt gatt;
@@ -184,7 +183,7 @@ public class MainActivity extends Activity {
         if (scanning) {
             return;
         }
-        foundDevices.clear();
+        foundDevices = Collections.emptyList();
         refreshDeviceList();
 
         List<ScanFilter> filters = Collections.singletonList(
@@ -236,28 +235,34 @@ public class MainActivity extends Activity {
         if (device == null || device.getAddress() == null) {
             return;
         }
-        foundDevices.put(device.getAddress(), result);
+        foundDevices = withDevice(foundDevices, result);
         refreshDeviceList();
         setStatus("Found " + foundDevices.size() + " device(s). Tap your DPPTooth device.");
     }
 
+    private static List<ScanResult> withDevice(List<ScanResult> devices, ScanResult result) {
+        String address = result.getDevice().getAddress();
+        List<ScanResult> updated = new ArrayList<>(devices);
+        for (int i = 0; i < updated.size(); i++) {
+            if (address.equals(updated.get(i).getDevice().getAddress())) {
+                updated.set(i, result);
+                return Collections.unmodifiableList(updated);
+            }
+        }
+        updated.add(result);
+        return Collections.unmodifiableList(updated);
+    }
+
     private ScanResult deviceAt(int position) {
-        if (position < 0) {
+        if (position < 0 || position >= foundDevices.size()) {
             return null;
         }
-        int index = 0;
-        for (ScanResult result : foundDevices.values()) {
-            if (index == position) {
-                return result;
-            }
-            index++;
-        }
-        return null;
+        return foundDevices.get(position);
     }
 
     private void refreshDeviceList() {
         listAdapter.clear();
-        for (ScanResult result : foundDevices.values()) {
+        for (ScanResult result : foundDevices) {
             listAdapter.add(deviceName(result) + "\n" + result.getDevice().getAddress());
         }
         listAdapter.notifyDataSetChanged();
