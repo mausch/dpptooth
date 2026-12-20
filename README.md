@@ -1,14 +1,8 @@
 # DPPTooth
 
 DPPTooth provisions Wi-Fi on a headless Linux machine from an Android phone
-without typing an SSID or password. It works on any Linux machine with Wi-Fi
-and Bluetooth LE.
-
-It uses Wi-Fi Easy Connect (DPP). The Linux machine runs `wpa_supplicant` as a
-DPP enrollee and advertises its bootstrap URI over Bluetooth LE. The Android
-app passes that URI to Android's system Wi-Fi Easy Connect screen. The user
-picks a saved Wi-Fi network and confirms; Android sends the credentials to the
-Linux machine, which connects and saves the network.
+without typing an SSID or password. It uses Wi-Fi Easy Connect (DPP) and works
+on any Linux machine with Wi-Fi and Bluetooth LE.
 
 ## How it works
 
@@ -27,8 +21,7 @@ Linux machine, which connects and saves the network.
 - Linux with Wi-Fi supported by `wpa_supplicant` with DPP support
 - Bluetooth LE adapter with peripheral (GATT server/advertising) support
 - BlueZ (`btmgmt`), `rfkill`, `wpa_cli`
-- Python 3.10+ with [`bless`](https://pypi.org/project/bless/), run via
-  [`uv`](https://docs.astral.sh/uv/) or Nix
+- [`uv`](https://docs.astral.sh/uv/) or Nix
 - Android 10+ phone with Wi-Fi Easy Connect support and Bluetooth LE
 
 `wpa_supplicant` needs a writable configuration (`update_config=1` or an
