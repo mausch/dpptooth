@@ -203,6 +203,7 @@ public class MainActivity extends Activity {
             public void onScanFailed(int errorCode) {
                 runOnUiThread(() -> {
                     scanning = false;
+                    scanButton.setEnabled(true);
                     setStatus("BLE scan failed (code " + errorCode + ").");
                 });
             }
@@ -211,6 +212,7 @@ public class MainActivity extends Activity {
         try {
             scanner.startScan(filters, settings, scanCallback);
             scanning = true;
+            scanButton.setEnabled(false);
             setStatus("Scanning for DPPTooth over Bluetooth...");
         } catch (SecurityException exc) {
             setStatus("Bluetooth permission is required to scan.");
@@ -227,6 +229,7 @@ public class MainActivity extends Activity {
             Log.w(TAG, "Unable to stop scan", exc);
         }
         scanning = false;
+        scanButton.setEnabled(true);
     }
 
     private void addScanResult(ScanResult result) {
